@@ -147,6 +147,22 @@ body{font-family:'Poppins',sans-serif;background:var(--ng);color:var(--tx);-webk
     <div id="opts"></div>
   </section>
 
+  <!-- EMAIL: antes de la nota, con salida visible (la nota sigue siendo gratis y sin registro) -->
+  <section id="mailStep" style="display:none;text-align:center">
+    <div class="paso"><i class="on"></i><i></i><span>Tu nota está lista</span></div>
+    <h1 style="margin-top:14px">¿A dónde te <b>enviamos tu nota</b>?</h1>
+    <p style="color:var(--gr);font-size:15px;line-height:1.55;max-width:430px;margin:10px auto 18px">Te llega con tu <b style="color:#fff">punto más débil explicado</b> y <b style="color:#fff">lo que harías esta semana</b> para subirla. Para que no se quede en un número.</p>
+    <div style="max-width:430px;margin:0 auto;text-align:left">
+      <input type="email" id="mMail" placeholder="tu@email.com" autocomplete="email" style="width:100%;padding:14px;border-radius:10px;border:1.5px solid var(--linea);background:#0a0a0c;color:#fff;font-family:inherit;font-size:16px;margin-bottom:10px">
+      <label id="mLbl" style="display:flex;gap:9px;align-items:flex-start;font-size:12px;color:#9aa0ab;line-height:1.45;cursor:pointer;margin-bottom:14px">
+        <input type="checkbox" id="mCons" style="margin-top:2px;flex:none;width:17px;height:17px;accent-color:#FDD731">
+        <span>Acepto recibir mi resultado y comunicaciones de Adapta Family Office por email. Me doy de baja cuando quiera. <a href="privacidad.html" target="_blank" style="color:#FDD731;text-decoration:none">Privacidad</a>.</span>
+      </label>
+      <button class="btn block" style="width:100%" onclick="enviarNota()">Ver mi nota y enviármela →</button>
+    </div>
+    <a href="#" onclick="verNota(false);return false" style="display:inline-block;margin-top:16px;color:var(--gr);font-size:13px;text-decoration:none;border-bottom:1px solid var(--linea);padding-bottom:2px">Prefiero verla sin email</a>
+  </section>
+
   <!-- RESULT -->
   <section id="result">
     <div class="paso"><i class="on"></i><i></i><span>Paso 1 de 2 completado</span></div>
@@ -293,12 +309,7 @@ function desbloquear(){
   var m=($("gMail").value||"").trim();
   if(!m||m.indexOf("@")<1||m.indexOf(".")<0){ $("gMail").style.borderColor="#FDD731"; $("gMail").focus(); return; }
   if(!$("gCons").checked){ $("gLbl").style.color="#FDD731"; $("gCons").focus(); return; }
-  try{
-    var de=(new URLSearchParams(location.search).get("de")||"").replace(/[^a-z0-9_-]/gi,"").slice(0,40);
-    fetch("https://diagnostico-financiero-app.onrender.com/api/lead",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({email:m,arquetipo:"indice:"+score+":"+PILAR[weakKey]+(de?":"+de:""),consent:true})}).catch(function(){});
-  }catch(e){}
-  try{window.adaptaEv&&adaptaEv("nota_email",score)}catch(e){}
+  window._notaEmail=m; _enviarLead(m);
   $("gate").style.display="none"; $("gOpen").style.display="block";   // nunca bloqueamos si el envio falla
 }
 let i=0, ans=[], segVal="solo", score=0, weakKey="seguridad";
@@ -398,9 +409,32 @@ function finish(){
   $("shWa").href="https://wa.me/?text="+encodeURIComponent(txt+" "+url);
   $("shLi").href="https://www.linkedin.com/sharing/share-offsite/?url="+encodeURIComponent(url);
 
-  $("quiz").style.display="none";$("result").style.display="block";scrollTo(0,0);
+  $("quiz").style.display="none";
+  if(window._notaEmail){ verNota(true); return; }
+  $("mailStep").style.display="block"; scrollTo(0,0);
+  try{window.adaptaEv&&adaptaEv("nota_pide_email",score)}catch(e){}
 }
-function restart(){$("result").style.display="none";$("hero").style.display="block";scrollTo(0,0);}
+function _enviarLead(m){
+  try{
+    var de=(new URLSearchParams(location.search).get("de")||"").replace(/[^a-z0-9_-]/gi,"").slice(0,40);
+    fetch("https://diagnostico-financiero-app.onrender.com/api/lead",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email:m,arquetipo:"indice:"+score+":"+PILAR[weakKey]+(de?":"+de:""),consent:true})}).catch(function(){});
+  }catch(e){}
+  try{window.adaptaEv&&adaptaEv("nota_email",score)}catch(e){}
+}
+function enviarNota(){
+  var m=($("mMail").value||"").trim();
+  if(!m||m.indexOf("@")<1||m.indexOf(".")<0){ $("mMail").style.borderColor="#FDD731"; $("mMail").focus(); return; }
+  if(!$("mCons").checked){ $("mLbl").style.color="#FDD731"; $("mCons").focus(); return; }
+  window._notaEmail=m; _enviarLead(m); verNota(true);
+}
+function verNota(conEmail){
+  $("mailStep").style.display="none";
+  if(conEmail){ $("gate").style.display="none"; $("gOpen").style.display="block"; }
+  else { try{window.adaptaEv&&adaptaEv("nota_sin_email",score)}catch(e){} }
+  $("result").style.display="block"; scrollTo(0,0);
+}
+function restart(){$("result").style.display="none";$("mailStep").style.display="none";$("hero").style.display="block";scrollTo(0,0);}
 function reto(){
   const url="https://diagnostico.adaptafamilyoffice.com/indice.html";
   const txt="⚔️ Te reto: yo he sacado "+score+"/100 en el Índice de Salud Financiera. ¿Te atreves a ver tu nota? Son 2 minutos.";
