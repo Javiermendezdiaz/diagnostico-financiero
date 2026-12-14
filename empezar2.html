@@ -569,9 +569,10 @@ async function arranqueDirecto(){
     try{ const _qq=await (await fetch(API+'/api/questions/'+st.tier)).json(); INST._abiertas=_qq.abiertas||[]; }catch(e){ INST._abiertas=[]; }
     construirCola();
     // El aviso de «solo tus cifras» (antes en la pantalla del pacto) va ahora en la primera pregunta de números
-    try{ const qn=st.cola.find(x=>x._cap==='NUM'); if(qn && !qn.ayuda) qn.ayuda=(st.tier===3)
+    try{ const qn=st.cola.find(x=>x._cap==='NUM'); if(qn){ const aviso=(st.tier===3)
       ? 'En pareja, responde con TUS números individuales (tus ingresos, tu parte de los gastos, tu patrimonio). Nosotros los sumamos para ver vuestro hogar.'
-      : 'Importante: este diagnóstico es solo sobre ti. Pon únicamente TUS cifras —tus ingresos, tu patrimonio y tu parte de los gastos—, aunque vivas en pareja. Nada de sumar lo de tu pareja.'; }catch(e){}
+      : 'Importante: este diagnóstico es solo sobre ti. Pon únicamente TUS cifras —tus ingresos, tu patrimonio y tu parte de los gastos—, aunque vivas en pareja. Nada de sumar lo de tu pareja.';
+      qn.ayuda = aviso + (qn.ayuda ? ' ' + qn.ayuda : ''); } }catch(e){}
     try{window.adaptaEv&&adaptaEv('test_vista',st.tier)}catch(e){}
     show('s-q'); st.i=0; pintar();
   }catch(e){ console.error(e); show('s-reg'); }
