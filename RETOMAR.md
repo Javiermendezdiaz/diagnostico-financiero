@@ -20,10 +20,10 @@ Estado a 14-12-2026. Todo el trabajo está en este repositorio (GitHub `Javierme
 3. Comprobar variables de entorno: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `ADMIN_KEY`, `NOTIFY_EMAIL`.
 4. Compra de prueba con el código **ADAPTAVIP** (0 €) y un email real para ver que llega el libro con sus adjuntos.
 
-## Aviso importante antes de relanzar: el informe de PAREJA y la memoria
-- Prueba real del 14-12-2026 en el plan Free (512 MB): el **individual** salió bien (70 págs.); el de **pareja** reventó la memoria (Render: «Ran out of memory, used over 512MB»), el servidor se reinició y se perdió la sesión.
-- En local, generar el libro de pareja consume ~250 MB y el individual ~270 MB; sumado a lo que ocupa el propio servidor, se pasa de 512 MB. El plan Starter también tiene 512 MB: el riesgo es el mismo.
-- Antes de volver a vender el de pareja: o bien instancia de 2 GB (Standard), o bien reducir memoria (generar el PDF en un proceso aparte con importaciones mínimas, liberar imágenes por página).
+## Memoria (resuelto el 14-12-2026)
+- La primera prueba de pareja en el plan Free (512 MB) reventó la memoria. Se optimizó sin cambiar un píxel (tema_claro por franjas y en el sitio; fondos en float32): pareja 254 → 200 MB, individual 271 → 192 MB.
+- Repetida en producción tras el cambio: individual (70 págs.) y pareja (54 págs.) generados y enviados, sin reinicios.
+- Si un día crece el informe o el tráfico y vuelve a avisar Render de memoria: instancia de 2 GB o seguir optimizando.
 
 ## Lo que aprendimos (para no repetirlo)
 - La gente de LinkedIn hace el test gratis de la nota, no el de pago: en frío, gratis sí; pagar, no.
