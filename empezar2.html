@@ -379,7 +379,7 @@ a{color:var(--am)}
         <button class="btn" id="parejaEmailBtn" style="margin-top:10px" onclick="enviarInvitacionEmail()">Enviar invitación por email</button>
         <p id="parejaEmailMsg" style="color:var(--gr);font-size:11.5px;margin-top:9px;line-height:1.5;text-align:center"></p>
       </div>
-      <p id="parejaWait" style="display:none;color:var(--am);font-size:11.5px;margin-top:10px;line-height:1.5">Esperando a que tu pareja complete su parte… esta página lo detecta sola y descargará vuestro libro.</p>
+      <p id="parejaWait" style="display:none;color:var(--am);font-size:11.5px;margin-top:10px;line-height:1.5">Esperando a que tu pareja complete su parte… Esta página lo detecta sola y descargará vuestro libro; también os llegará a los dos por email.</p>
     </div>
   </div>
 </div>
@@ -1682,13 +1682,15 @@ function mostrarEsperaPareja(sid){
   var _pcb=document.getElementById('parejaCodeBox'); if(_pcb) _pcb.style.display='block';
   var _sh=document.getElementById('parejaShareBtn'); if(_sh && navigator.share) _sh.style.display='inline-block';
   var _w=document.getElementById('parejaWait'); if(_w) _w.style.display='block';
-  var _dl=document.getElementById('dl'); if(_dl){ _dl.style.display='inline-block'; _dl.textContent='Ya ha completado · descargar'; }
+  // Sin boton de descarga mientras la pareja no termine: decia «Ya ha completado» sin ser cierto y, pulsado, daba error.
+  var _dl=document.getElementById('dl'); if(_dl){ _dl.style.display='none'; }
   let tries=0;
   const iv=setInterval(async()=>{
     tries++;
     try{ const r=await fetch(API+'/api/pareja-estado/'+sid); const d=await r.json();
       if(d.pareja_lista){ clearInterval(iv);
         var w=document.getElementById('parejaWait'); if(w) w.textContent='Tu pareja ha completado. Preparando vuestro libro…';
+        var _dl2=document.getElementById('dl'); if(_dl2){ _dl2.style.display='inline-block'; _dl2.textContent='Descargar vuestro libro'; }
         descargarConAnalisis(sid); return; }
     }catch(e){}
     if(tries>=720){ clearInterval(iv); }
