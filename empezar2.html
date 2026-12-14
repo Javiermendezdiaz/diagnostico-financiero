@@ -408,7 +408,7 @@ const PRECIO_TIER={1:19,2:39,3:54};
 let CURSID=null;
 function fmt(n){try{return Math.round(n).toLocaleString('es-ES');}catch(e){return n;}}
 const PAREJA=new URLSearchParams(location.search).get('pareja');
-try{ofrecerReanudar();}catch(e){}
+// ofrecerReanudar() se llama al final: aquí LS_KEY aún no existe y fallaba en silencio (tarjeta vacía).
 // Invitación de pareja: si llega ?pareja=<uuid> válido, mostramos la pantalla de bienvenida
 // dedicada (informe ya pagado, completa tu parte gratis). Failsafe: si el uuid no es válido
 // o falla la verificación, NO tocamos nada -> el flujo genérico actual sigue intacto.
@@ -1779,7 +1779,7 @@ function show(id){ if(_cyc){_cyc();_cyc=null;} document.querySelectorAll('.step'
   try{
     const qs=new URLSearchParams(location.search);
     if(PAREJA || qs.get('sid')) return;
-    if(hayProgreso()){ const mu=document.getElementById('regMuro'); if(mu) mu.style.display='none'; show('s-reg'); return; }
+    if(hayProgreso()){ const mu=document.getElementById('regMuro'); if(mu) mu.style.display='none'; try{ofrecerReanudar();}catch(e){} show('s-reg'); return; }
     arranqueDirecto();
   }catch(e){}
 })();
