@@ -388,7 +388,7 @@ function finish(){
   var _de=_de0?("indice-"+_de0):"indice";
   setTimeout(function(){ ["ctaBtn","ctaAlt"].forEach(function(id){ var a=$(id); if(a&&a.getAttribute("href").indexOf("de=")<0) a.setAttribute("href",a.getAttribute("href")+"&de="+encodeURIComponent(_de)); }); },0);
   /* recomendación comercial según convivencia */
-  if(segVal==="pareja"){
+  if(segVal==="pareja" && window.PAREJA_ACTIVA){   // pareja en pausa: todos van al individual
     $("ctaBtn").href="https://wa.me/34683343531?text=Hola%2C%20queremos%20hacer%20el%20diagn%C3%B3stico%20financiero%20en%20pareja"; $("ctaBtn").target="_blank"; $("ctaBtn").rel="noopener";
     $("ctaBtn").textContent="Queremos hacerlo en pareja · WhatsApp →";
     $("ctaPrice").innerHTML='Diagnóstico en Pareja · <b>54&nbsp;€</b> · bajo petición';

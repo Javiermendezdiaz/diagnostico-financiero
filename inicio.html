@@ -318,7 +318,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .amar .cta{margin-top:40px}
 /* precios */
 .precios{background:radial-gradient(ellipse at 50% 0%,rgba(253,215,49,.12),transparent 55%),var(--ng)}
-.prod{display:grid;grid-template-columns:1fr 1.14fr 1fr;gap:18px;margin-top:60px;align-items:center}
+.prod{display:grid;grid-template-columns:1fr 1.14fr;gap:18px;margin-top:60px;align-items:center;max-width:820px;margin-left:auto;margin-right:auto}
 @media(max-width:900px){.prod{grid-template-columns:1fr}.pk.star{order:-1}}
 .pk{position:relative;display:flex;flex-direction:column;border-radius:24px;padding:30px 26px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);transition:transform .25s}
 .pk:hover{transform:translateY(-4px)}
@@ -561,7 +561,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   <div class="hd-r">
     <a class="hd-l" href="#libro">El informe por dentro</a>
     <a class="hd-l" href="indice.html" data-ev="cta_nota_head">Nota gratis · 2 min</a>
-    <a class="hd-l" href="#pareja">En pareja</a>
     <a class="hd-l" href="#precios">Precios</a>
     <a class="btn-head" href="empezar2.html?tier=2">Empezar gratis</a>
   </div>
@@ -666,7 +665,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
           <div class="lr"><span>Las 3 decisiones que más mueven tu número</span><span class="bl">•• años antes</span></div>
         </div>
         <a class="btn btn-am" href="empezar2.html?tier=2" data-ev="cta_calc" data-evv="2">Ver lo que me falta y cómo adelantarlo →<small>Empiezas gratis · informe completo 39 € · 15-20 min</small></a>
-        <a href="#pareja" data-ev="ir_pareja" style="display:block;text-align:center;margin-top:12px;font-size:13px;color:#c4b5fd">¿Compartís vida? El diagnóstico en pareja es imprescindible →</a>
         <p class="calc-n">Cálculo orientativo con supuestos generales: rentabilidad real del 5 % anual, tasa de retirada del 3–3,5 % según los años que deba durar, horizonte hasta los 95 y pensión desde los 67. <b>No es una recomendación ni asesoramiento.</b> <a href="#legal">Más</a></p>
       </div>
     </div></div>
@@ -733,7 +731,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 </section>
 
 <!-- PAREJA -->
-<section class="band pareja" id="pareja">
+<!-- PAREJA EN PAUSA (plan gratis): oculta. Para reactivarla, quitar style="display:none" y ver RETOMAR.md -->
+<section class="band pareja" id="pareja" style="display:none">
   <div class="wrap">
     <div class="sh c rv">
       <p class="kick">En pareja · imprescindible</p>
@@ -818,7 +817,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
     <div class="sh c rv">
       <p class="kick">Elige tu diagnóstico</p>
       <h2>Pago único. <em>Tu informe al terminar.</em></h2>
-      <p><b>En los tres empiezas gratis:</b> respondes, ves un adelanto con tus cifras y solo pagas si quieres tu informe completo. Sin suscripción.</p>
+      <p><b>En los dos empiezas gratis:</b> respondes, ves un adelanto con tus cifras y solo pagas si quieres tu informe completo. Sin suscripción.</p>
     </div>
     <div class="prod">
       <div class="pk rv d1">
@@ -834,7 +833,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
         <ul><li><b>Todo lo del rápido</b></li><li>Tus 12 dimensiones, una a una, con su plan</li><li>Lo que te cuesta no actuar, en euros</li><li>Riesgos: qué pasa si llega un golpe</li><li>Tablero de operaciones por fases</li><li>Más de 50 páginas adaptadas a tu caso · 15-20 minutos</li></ul>
         <a class="btn btn-am" href="empezar2.html?tier=2">Empezar gratis →</a>
       </div>
-      <div class="pk rv d2">
+      <div class="pk rv d2" style="display:none"><!-- pareja en pausa -->
         <div class="k">En pareja</div><h3>Vuestro informe</h3>
         <div class="pr">54 €<small> los dos · bajo petición</small></div>
         <ul><li>Dos perfiles, un libro conjunto</li><li>El reparto justo: cuánto le cuesta a cada uno</li><li>Dónde no estáis de acuerdo sin saberlo</li><li>Guion para hablarlo sin discutir</li><li>Más de 50 páginas adaptadas a vuestro caso · 15-20 min cada uno</li></ul>
@@ -893,7 +892,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
     <div class="sh c rv"><p class="kick">Dudas rápidas</p><h2>Antes de empezar</h2></div>
     <div class="faq rv">
       <details data-evv="fuentes"><summary>¿De dónde salen las cifras?</summary><p>De tus respuestas y de fuentes públicas que puedes comprobar: Banco de España, Morningstar, estudios internacionales sobre cuánto puedes retirar cada año y la legislación española. Todas las hipótesis están en <a href="metodologia.html" style="text-decoration:underline">metodología y fuentes</a>.</p></details>
-      <details data-evv="pago"><summary>¿Tengo que pagar antes de empezar?</summary><p>No. Respondes gratis y, al terminar, ves un adelanto real con tus cifras. Solo pagas si quieres desbloquear tu informe completo: 19 € el rápido o 39 € el completo. Pago único, sin suscripción. El de pareja (54 €) lo preparamos con vosotros: escríbenos por WhatsApp.</p></details>
+      <details data-evv="pago"><summary>¿Tengo que pagar antes de empezar?</summary><p>No. Respondes gratis y, al terminar, ves un adelanto real con tus cifras. Solo pagas si quieres desbloquear tu informe completo: 19 € el rápido o 39 € el completo. Pago único, sin suscripción.</p></details>
       <details data-evv="que_recibo"><summary>¿Qué recibo exactamente?</summary><p>Un informe personal en PDF en tu correo al terminar: tu Número de Libertad y cuándo llegas, lo que te cuesta no actuar, tu punto ciego, las 3 decisiones que más mueven tu número y tu hoja de ruta a 90 días. Puedes ver un <a href="muestra-avanzado.pdf" target="_blank" rel="noopener" style="text-decoration:underline">ejemplo completo aquí</a>.</p></details>
       <details data-evv="asesoramiento"><summary>¿Esto es asesoramiento o una recomendación?</summary><p>No. Es un marco educativo y orientativo de Adapta Family Office. No constituye recomendación de inversión ni de ningún producto, ni asesoramiento financiero, fiscal o jurídico personalizado. Las decisiones son siempre tuyas.</p></details>
       <details data-evv="cifras"><summary>¿Necesito tener mis cifras exactas?</summary><p>No. Con aproximaciones basta para empezar: ingresos, gastos, lo que tienes ahorrado e invertido y tus deudas. Cuanto más reales, más útil el resultado.</p></details>
@@ -919,7 +918,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 
 <footer class="legal" id="legal">
   <div class="nm">Adapta Family Office</div>
-  <div style="font-size:13px;margin-top:6px">Diagnóstico financiero personal · individual o en pareja</div>
+  <div style="font-size:13px;margin-top:6px">Diagnóstico financiero personal</div>
   <div class="ds">
     <b>Aviso importante.</b> Todo el contenido de esta página y del diagnóstico de Adapta Family Office tiene <b>carácter exclusivamente educativo e informativo</b>. <b>No constituye una recomendación</b> de inversión ni de ningún producto o servicio financiero, ni asesoramiento financiero, fiscal, jurídico o de inversión personalizado, ni una oferta o solicitud de compra o venta de ningún instrumento. La calculadora y los ejemplos usan <b>supuestos generales</b> (rentabilidad real del 5 % anual, tasa de retirada del 3–3,5 % según la duración, horizonte hasta los 95 años, pensión pública desde los 67, inflación del 2 % en los ejemplos) y sus resultados son <b>orientativos, no previsiones ni promesas</b>. Las rentabilidades pasadas no garantizan rentabilidades futuras. Cualquier decisión es responsabilidad exclusiva de quien la toma; antes de decidir, valora consultar con un profesional habilitado. Las páginas del informe que se muestran corresponden a un perfil ficticio.
   </div>
