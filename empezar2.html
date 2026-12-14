@@ -268,6 +268,14 @@ a{color:var(--am)}
   <button class="btn" onclick="arrancarTest()">Acepto. Empecemos →</button>
 </div>
 
+<div id="s-parejaPausa" class="step">
+  <div class="kick">Diagnóstico en pareja</div>
+  <h1 style="font-size:23px;line-height:1.25;font-weight:800;letter-spacing:-0.3px;margin:6px 0 10px">El de pareja <span style="color:var(--am)">lo preparamos con vosotros</span></h1>
+  <p style="font-size:15px;line-height:1.55;margin-bottom:16px">Escríbenos por WhatsApp y os damos acceso a los dos. Mientras tanto, puedes empezar el tuyo individual.</p>
+  <a class="btn" href="https://wa.me/34683343531?text=Hola%2C%20queremos%20hacer%20el%20diagn%C3%B3stico%20financiero%20en%20pareja" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Escribir por WhatsApp →</a>
+  <a href="empezar2.html?tier=2" style="display:block;text-align:center;margin-top:14px;color:var(--gr);font-size:13.5px">Empezar el mío individual →</a>
+</div>
+
 <div id="s-email" class="step">
   <div class="kick">Último paso</div>
   <h1 style="font-size:23px;line-height:1.25;font-weight:800;letter-spacing:-0.3px;margin:6px 0 10px">Ya está. <span style="color:var(--am)">¿A quién se lo preparamos?</span></h1>
@@ -283,7 +291,7 @@ a{color:var(--am)}
     <div class="q-main">
       <div class="bar"><i id="bar"></i></div>
       <div class="tens"><span class="lbl2" id="tensLbl" style="color:#7ee3ad">Estructura eficiente</span><div class="tbar"><i id="tbar" style="background:#1f7a4d"></i></div></div>
-      <div id="introQ" style="display:none;font-size:12.5px;line-height:1.5;color:var(--gr);margin:4px 0 10px;text-align:center"><b style="color:var(--am)">Gratis y sin registro.</b> Responde por cómo es tu vida, no por cómo te gustaría. Al continuar aceptas la <a href="privacidad.html" target="_blank" style="color:var(--gr)">política de privacidad</a>.</div>
+      <div id="introQ" style="display:none;font-size:12.5px;line-height:1.5;color:var(--gr);margin:4px 0 10px;text-align:center"><b style="color:var(--am)">Gratis y sin registro.</b> Es solo sobre ti: responde por cómo es tu vida, no por cómo te gustaría. Al continuar aceptas la <a href="privacidad.html" target="_blank" style="color:var(--gr)">política de privacidad</a>.</div>
       <div class="q-card" id="qcard">
         <div class="qnum" id="bloque"></div>
         <div id="scopeBadge" style="display:none"></div>
@@ -552,6 +560,8 @@ function arrancarTest(){ show('s-q'); st.i=0; pintar(); }
 async function arranqueDirecto(){
   limpiarProgreso();
   const _t=parseInt(new URLSearchParams(location.search).get('tier')||'2'); st.tier=(_t>=1&&_t<=3)?_t:2;
+  // Pareja en pausa en el plan gratis: el servidor borra los datos al reiniciarse y la pareja puede responder dias despues.
+  if(st.tier===3 && !PAREJA){ show('s-parejaPausa'); try{window.adaptaEv&&adaptaEv('pareja_pausa',1)}catch(e){} return; }
   st.sid=null; st.email=''; st.nombre=''; st._startando=false;
   show('s-load');
   try{
@@ -561,7 +571,7 @@ async function arranqueDirecto(){
     // El aviso de «solo tus cifras» (antes en la pantalla del pacto) va ahora en la primera pregunta de números
     try{ const qn=st.cola.find(x=>x._cap==='NUM'); if(qn && !qn.ayuda) qn.ayuda=(st.tier===3)
       ? 'En pareja, responde con TUS números individuales (tus ingresos, tu parte de los gastos, tu patrimonio). Nosotros los sumamos para ver vuestro hogar.'
-      : 'Solo tus cifras, no las del hogar: tus ingresos, tu patrimonio y tu parte de los gastos.'; }catch(e){}
+      : 'Importante: este diagnóstico es solo sobre ti. Pon únicamente TUS cifras —tus ingresos, tu patrimonio y tu parte de los gastos—, aunque vivas en pareja. Nada de sumar lo de tu pareja.'; }catch(e){}
     try{window.adaptaEv&&adaptaEv('test_vista',st.tier)}catch(e){}
     show('s-q'); st.i=0; pintar();
   }catch(e){ console.error(e); show('s-reg'); }
@@ -620,13 +630,15 @@ function construirCola(){
   var CORE=['ingreso_mensual','ahorro_mensual','renta_pasiva','gasto_mensual','cuota_deuda','deuda_total','patrimonio','colchon_liquido','pension_estimada','inversiones_liquidas'];
   // Preguntas que solo usa el informe de PAREJA: en el individual no se preguntan (menos test, mismo informe)
   var SOLO_PAREJA=['SD-13','SD-27','SD-28','SD-30','SD-31','SD-32'];
-  var t1fuera=function(q){ return st.tier===1 && (/^NUM-F/.test(q.id||'') || q.campo==='horas_semana' || q.campo==='pension_estimada'); };
+  var t1fuera=function(q){ return (st.tier===1 && (/^NUM-F/.test(q.id||'') || q.campo==='horas_semana' || q.campo==='pension_estimada'))
+      || (st.tier!==3 && q.campo==='gastos_comunes'); };   // individual: solo sus cifras, nunca las del hogar
+  var bNum=(st.tier===3)?'Tus números':'Tus números (solo los tuyos)';
   INST.vision_brecha.forEach(q=>st.cola.push({...q,_b:'Tu vida ideal',_cap:'VIS'}));
   INST.sociodemografico.filter(q=>EARLY.indexOf(q.id)>=0).forEach(q=>st.cola.push({...q,_b:'Sobre ti',_cap:'SD'}));
-  INST.numericas_financieras.filter(q=>CORE.indexOf(q.campo)>=0 && !t1fuera(q)).forEach(q=>st.cola.push({...q,tipo:'numerica',_b:'Tus números',_cap:'NUM'}));
+  INST.numericas_financieras.filter(q=>CORE.indexOf(q.campo)>=0 && !t1fuera(q)).forEach(q=>st.cola.push({...q,tipo:'numerica',_b:bNum,_cap:'NUM'}));
   st.cola.push({id:'AVANCE',tipo:'reveal',_b:'Tu primer resultado',_cap:'REV'});
   INST.sociodemografico.filter(q=>q.campo!=='sexo' && ['SD-14','SD-15'].indexOf(q.id)<0 && EARLY.indexOf(q.id)<0 && (st.tier===3 || SOLO_PAREJA.indexOf(q.id)<0)).forEach(q=>st.cola.push({...q,_b:'Sobre ti',_cap:'SD'}));
-  INST.numericas_financieras.filter(q=>CORE.indexOf(q.campo)<0 && !t1fuera(q)).forEach(q=>st.cola.push({...q,tipo:'numerica',_b:'Tus números',_cap:'NUM'}));
+  INST.numericas_financieras.filter(q=>CORE.indexOf(q.campo)<0 && !t1fuera(q)).forEach(q=>st.cola.push({...q,tipo:'numerica',_b:bNum,_cap:'NUM'}));
   INST.capas.forEach(c=>c.items.filter(it=>it.nivel==='nucleo').forEach(it=>st.cola.push({...it,_b:c.nombre,_cap:c.code})));
   (INST.arquetipo||[]).forEach(q=>st.cola.push({...q,tipo:'opcion',_b:'Tu arquetipo del dinero',_cap:'ARQ'}));
   if(INST.prioridades) st.cola.push({...INST.prioridades,_b:'Lo que más te importa',_cap:'PRIO'});
@@ -1555,16 +1567,30 @@ async function pagar(){
   if(_cb && !_cb.checked){ _payMsg('Te falta marcar la casilla de entrega inmediata (te la he resaltado).'); _payResalta(_cb); return; }
   const _ct=document.getElementById('consentTerminos');
   if(_ct && !_ct.checked){ _payMsg('Te falta aceptar los Términos generales de contratación (te los he resaltado).'); _payResalta(_ct); return; }
-  const sid=CURSID||(st&&st.sid);
+  let sid=CURSID||(st&&st.sid);
   if(!sid){ _payMsg('No encontramos tu sesión. Vuelve a abrir el enlace del diagnóstico o escríbenos y lo resolvemos sin que repitas nada.','#f43f5e'); return; }
   try{window.adaptaEv&&adaptaEv('pago_click',(st&&st.tier)||'')}catch(e){}
   const b=document.getElementById('payBtn'); const o=b.textContent; b.disabled=true; b.textContent='Conectando con el pago…';
   _payMsg('Conectando con la pasarela de pago…','#B9B9BD');
   const _cod=(function(){try{return new URLSearchParams(location.search).get('codigo')||sessionStorage.getItem('adaptaCod')||'';}catch(e){return '';}})();
-  const _url=API+'/api/checkout/'+sid+'?consent=1'+(_cod?('&codigo='+encodeURIComponent(_cod)):'');
+  const _url=()=>API+'/api/checkout/'+sid+'?consent=1'+(_cod?('&codigo='+encodeURIComponent(_cod)):'');
   async function _intento(ms){
     const c=new AbortController(); const t=setTimeout(()=>c.abort(), ms);
-    try{ return await fetch(_url,{method:'POST',signal:c.signal}); } finally{ clearTimeout(t); }
+    try{ return await fetch(_url(),{method:'POST',signal:c.signal}); } finally{ clearTimeout(t); }
+  }
+  /* Plan gratis: si el servidor se reinicio mientras la persona miraba su adelanto, su sesion ya no existe.
+     Con sus respuestas aun en esta pagina, la rehacemos en silencio y seguimos con el pago: no repite nada. */
+  async function _rehacerSesion(){
+    if(!st || st.tier===3 || !st.resp || !Object.keys(st.resp).length) return false;
+    try{
+      const h={'Content-Type':'application/json'};
+      const a=await (await fetch(API+'/api/start',{method:'POST',headers:h,body:JSON.stringify({email:st.email||'',nombre:st.nombre||'',tier:st.tier||2,sexo:'',consentimiento:true})})).json();
+      if(!a || !a.session_id) return false;
+      const body={session_id:a.session_id,email:st.email,nombre:st.nombre,respuestas:st.resp,datos:st.datos,abiertas:st.abiertas,perfil:st.perfil,v2:true};
+      const c=await fetch(API+'/api/complete',{method:'POST',headers:h,body:JSON.stringify(body)});
+      if(!c.ok) return false;
+      sid=a.session_id; st.sid=sid; CURSID=sid; return true;
+    }catch(e){ return false; }
   }
   function _fin(msg,col){ b.disabled=false; b.textContent=o; _payMsg(msg,col||'#f43f5e'); }
   try{
@@ -1577,6 +1603,7 @@ async function pagar(){
       _payMsg('El servidor estaba en reposo. Esto puede tardar hasta un minuto la primera vez — no cierres la página.','#B9B9BD');
       r=await _intento(70000);
     }
+    if((r.status===404||r.status===409) && await _rehacerSesion()){ try{ r=await _intento(20000); }catch(_e){} }
     if(r.status===409){ return _fin('Tu cuestionario no llegó a guardarse completo. Escríbenos y lo recuperamos: no tendrás que repetirlo.'); }
     if(r.status===404){ return _fin('No encontramos tu sesión de diagnóstico. Escríbenos y te pasamos un enlace para retomarla.'); }
     if(r.status===503){ return _fin('El cobro está temporalmente no disponible. Avísanos y lo dejamos resuelto enseguida.'); }
@@ -1652,7 +1679,6 @@ async function descargarConAnalisis(sid){
     const tb=document.getElementById('teaserBox'); if(tb) tb.style.display='none';
     const pb=document.getElementById('payBox'); if(pb) pb.style.display='none';
     const dl=document.getElementById('dl'); dl.style.display='inline-block'; dl.textContent='Volver a descargar';
-    try{ var _lw=document.getElementById('leerWeb'); if(!_lw){ _lw=document.createElement('a'); _lw.id='leerWeb'; _lw.className='btn'; _lw.style.cssText='display:inline-block;margin:10px auto 0;max-width:380px'; dl.parentNode.insertBefore(_lw, dl.nextSibling); } _lw.href='informe.html?id='+encodeURIComponent(sid); _lw.textContent='Leerlo aquí, en el móvil →'; }catch(_e){}
     document.getElementById('doneTxt').textContent='Lo hemos guardado en tu dispositivo. Búscalo en tu carpeta de descargas.';
     var _sp1=document.getElementById('spamTip'); if(_sp1)_sp1.style.display='block';
   }catch(e){

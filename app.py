@@ -1710,6 +1710,10 @@ def checkout(session_id: str, consent: int = 0, codigo: str = ""):
         except Exception:
             pass
     tier = row["tier"] or 2
+    if tier == 3 and os.environ.get("PAREJA_ACTIVA", "") != "1":
+        # En el plan gratis los datos se borran al reiniciar y la pareja puede responder dias despues:
+        # no se cobra algo que podria no entregarse. Se reactiva con PAREJA_ACTIVA=1 (con disco persistente).
+        raise HTTPException(409, "El diagnóstico de pareja se prepara bajo petición: escríbenos por WhatsApp al +34 683 34 35 31.")
     precio = PRECIOS.get(tier, PRECIOS[2])
     nombre_prod = "ITAP - %s" % TIER_NOMBRE.get(tier, "Diagnostico")
     sep = "&" if ("?" in PUBLIC_BASE_URL) else "?"
@@ -2187,7 +2191,6 @@ def _enviar_copia_impl(session_id):
                       "<p>Hola %s,</p>"
                       "<p>En el PDF adjunto tienes tu diagn&oacute;stico completo. Has hecho algo que casi nadie hace: mirarte de frente con el dinero.</p>"
                       "<p><b>C&oacute;mo leerlo:</b> empieza por la <b>Parte 1 &middot; Lo esencial</b>, las cinco primeras p&aacute;ginas. En ellas est&aacute;n tu cifra, tu cuadro, las tres decisiones que m&aacute;s mueven tu n&uacute;mero, tus lunes y <b>tu primer paso</b>. Hazlo esta semana: es lo que convierte un informe en un cambio.</p>"
-                      "<p style='margin:18px 0'><a href='https://diagnostico.adaptafamilyoffice.com/informe.html?id=" + session_id + "' style='display:inline-block;background:#1a1a17;color:#fdd731;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:10px'>Leerlo en el m&oacute;vil &rarr;</a></p>"
                       "<p>Gu&aacute;rdalo: es tu hoja de ruta a 90 d&iacute;as.</p>"
                       "<div style='margin:20px 0;padding:16px 18px;background:#fbf6e6;border-left:3px solid #c9962b;border-radius:8px'>"
                       "<b>&iquest;Lo ponemos en marcha juntos?</b><br>En una sesi&oacute;n estrat&eacute;gica de 30 minutos convertimos tu diagn&oacute;stico en decisiones con n&uacute;meros y fechas. "

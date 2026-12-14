@@ -389,9 +389,9 @@ function finish(){
   setTimeout(function(){ ["ctaBtn","ctaAlt"].forEach(function(id){ var a=$(id); if(a&&a.getAttribute("href").indexOf("de=")<0) a.setAttribute("href",a.getAttribute("href")+"&de="+encodeURIComponent(_de)); }); },0);
   /* recomendación comercial según convivencia */
   if(segVal==="pareja"){
-    $("ctaBtn").href="empezar2.html?tier=3";
-    $("ctaBtn").textContent="Ver nuestro diagnóstico en pareja →";
-    $("ctaPrice").innerHTML='Diagnóstico en Pareja · <b>54&nbsp;€</b>';
+    $("ctaBtn").href="https://wa.me/34683343531?text=Hola%2C%20queremos%20hacer%20el%20diagn%C3%B3stico%20financiero%20en%20pareja"; $("ctaBtn").target="_blank"; $("ctaBtn").rel="noopener";
+    $("ctaBtn").textContent="Queremos hacerlo en pareja · WhatsApp →";
+    $("ctaPrice").innerHTML='Diagnóstico en Pareja · <b>54&nbsp;€</b> · bajo petición';
     $("ctaAlt").style.display="inline-block";
     $("ctaP").textContent="El diagnóstico en pareja pone vuestras cifras exactas y, sobre todo, dónde no estáis de acuerdo sin saberlo. Con vuestra hoja de ruta a 90 días. Si lo prefieres, también puedes hacerlo solo tú.";
   }else{

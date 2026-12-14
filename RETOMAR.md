@@ -20,6 +20,14 @@ Estado a 14-12-2026. Todo el trabajo está en este repositorio (GitHub `Javierme
 3. Comprobar variables de entorno: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `ADMIN_KEY`, `NOTIFY_EMAIL`.
 4. Compra de prueba con el código **ADAPTAVIP** (0 €) y un email real para ver que llega el libro con sus adjuntos.
 
+## Pareja: en pausa (14-12-2026)
+- En el plan gratis el servidor borra sus datos al reiniciarse (tras 15 min sin uso o al actualizar la web). La pareja puede responder días después, así que la compra del primero se perdería: **inasumible**. Por eso:
+  - La web ya no vende el de pareja: los botones llevan a WhatsApp («lo preparamos con vosotros») y `empezar2.html?tier=3` muestra ese aviso.
+  - El servidor rechaza cobrar el de pareja salvo que exista la variable `PAREJA_ACTIVA=1`.
+  - Se quitó el enlace «Leerlo en el móvil» (también caducaba con los reinicios); el PDF va adjunto al email.
+- Para reactivarlo: plan Starter + disco 1 GB + `ITAP_DATA_DIR` + `PAREJA_ACTIVA=1`, devolver los botones a `empezar2.html?tier=3` y probar una pareja con días de diferencia.
+- Individual: sigue a la venta. Si el servidor se reinicia mientras la persona mira su adelanto, al pagar se rehace su sesión sola con sus respuestas (no repite nada). Es 100 % individual: solo sus cifras, aunque viva en pareja.
+
 ## Memoria (resuelto el 14-12-2026)
 - La primera prueba de pareja en el plan Free (512 MB) reventó la memoria. Se optimizó sin cambiar un píxel (tema_claro por franjas y en el sitio; fondos en float32): pareja 254 → 200 MB, individual 271 → 192 MB.
 - Repetida en producción tras el cambio: individual (70 págs.) y pareja (54 págs.) generados y enviados, sin reinicios.
