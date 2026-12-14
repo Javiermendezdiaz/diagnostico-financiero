@@ -51,18 +51,19 @@ def _hex(m):
 
 
 def _png(img):
-    """Mismo mapeo, vectorizado y POR FRANJAS (memoria acotada: el servidor tiene 512 MB)."""
+    """Mismo mapeo, vectorizado, EN EL SITIO y por franjas pequeñas.
+    Memoria: antes se guardaban dos copias completas de la imagen (entrada y salida) y franjas de
+    200 filas en float32 con una decena de temporales; en el servidor de 512 MB el libro de pareja
+    reventaba. Ahora una sola copia uint8 y franjas de 48 filas: el resultado es identico pixel a pixel."""
     import numpy as np
     from PIL import Image
-    im = img.convert("RGBA")
-    arr = np.asarray(im)
-    out_all = np.empty_like(arr)
+    arr = np.array(img.convert("RGBA"))          # una sola copia, escribible
     c1 = np.array(CREMA_CLARA, dtype=np.float32) / 255.0
     c2 = np.array(CREMA_OSCURA, dtype=np.float32) / 255.0
     tinta = np.array(TINTA, dtype=np.float32) / 255.0
-    for y0 in range(0, arr.shape[0], 200):
-        a = arr[y0:y0 + 200].astype(np.float32) / 255.0
-        rgb, alpha = a[..., :3], a[..., 3:]
+    paso = 48
+    for y0 in range(0, arr.shape[0], paso):
+        rgb = arr[y0:y0 + paso, :, :3].astype(np.float32) / 255.0
         mx, mn = rgb.max(-1), rgb.min(-1)
         l = (mx + mn) / 2.0
         d = mx - mn
@@ -75,8 +76,17 @@ def _png(img):
         out = np.where(cla[..., None], tinta, out)
         gris = (s < 0.22) & ~osc & ~cla
         out = np.where(gris[..., None], 1.0 - rgb, out)
-        out_all[y0:y0 + 200] = (np.concatenate([np.clip(out, 0, 1), alpha], -1) * 255).astype("uint8")
-    return Image.fromarray(out_all, "RGBA")
+        arr[y0:y0 + paso, :, :3] = (np.clip(out, 0, 1) * 255).astype("uint8")
+        del rgb, mx, mn, l, d, s, out, osc, t, cla, gris
+    return Image.fromarray(arr, "RGBA")
+
+
+def _liberar():
+    try:
+        import gc; gc.collect()
+        import ctypes; ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception:
+        pass
 
 
 def claro(path):
@@ -100,10 +110,12 @@ def claro(path):
             txt = re.sub(r'(data:image/png;base64,)([A-Za-z0-9+/=\s]+)', _img, txt)
             txt = re.sub(r'#([0-9a-fA-F]{6})\b', _hex, txt)
             open(dest, "w", encoding="utf-8").write(txt)
+            del txt; _liberar()
             return dest
         if ext in (".png", ".jpg", ".jpeg"):
             from PIL import Image
             _png(Image.open(path)).convert("RGB").save(dest)
+            _liberar()
             return dest
     except Exception as e:
         import sys

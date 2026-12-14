@@ -37,16 +37,20 @@ GOLD="#E3B341"; GREEN="#3FB984"
 A4=(8.27,11.69)  # portrait inches
 
 def _bg(ax, glow_xy=(0.78,0.84), tint=GLOW):
+    # Mismo degradado y mismo halo, en float32 y sin temporales de 600x600x3 en float64
+    # (antes ~50 MB por pagina; con 512 MB de servidor el libro de pareja se quedaba sin memoria).
     n=600
-    yy,xx=np.mgrid[0:1:n*1j,0:1:n*1j]
-    # vertical gradient BG0->BG1
     import matplotlib.colors as mc
-    c0=np.array(mc.to_rgb(BG0)); c1=np.array(mc.to_rgb(BG1)); cg=np.array(mc.to_rgb(tint))
-    base=c0[None,None,:]*(1-yy[...,None])+c1[None,None,:]*yy[...,None]
-    d=np.sqrt((xx-glow_xy[0])**2+(yy-glow_xy[1])**2)
-    halo=np.clip(1-d/0.55,0,1)**2.2
-    img=base*(1-halo[...,None]*0.55)+cg[None,None,:]*halo[...,None]*0.55
-    ax.imshow(np.clip(img,0,1),extent=[0,1,0,1],origin="lower",zorder=0,aspect="auto")
+    yy,xx=np.mgrid[0:1:n*1j,0:1:n*1j].astype(np.float32)
+    c0=np.array(mc.to_rgb(BG0),dtype=np.float32); c1=np.array(mc.to_rgb(BG1),dtype=np.float32); cg=np.array(mc.to_rgb(tint),dtype=np.float32)
+    halo=np.clip(1-np.sqrt((xx-glow_xy[0])**2+(yy-glow_xy[1])**2)/0.55,0,1)**2.2*0.55
+    del xx
+    img=np.empty((n,n,3),dtype=np.float32)
+    for k in range(3):
+        img[...,k]=(c0[k]*(1-yy)+c1[k]*yy)*(1-halo)+cg[k]*halo
+    del yy, halo
+    np.clip(img,0,1,out=img)
+    ax.imshow(img,extent=[0,1,0,1],origin="lower",zorder=0,aspect="auto")
 
 def _canvas():
     fig=plt.figure(figsize=A4,dpi=100); ax=fig.add_axes([0,0,1,1]); ax.set_xlim(0,1); ax.set_ylim(0,1); ax.axis("off")

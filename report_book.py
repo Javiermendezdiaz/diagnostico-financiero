@@ -3641,7 +3641,8 @@ def plan72_guardar(out_pdf, nombre, fases, vos=False, fecha=""):
     recordatorios de calendario. Sale de las MISMAS fases de la hoja de ruta del libro. Failsafe: nunca rompe el libro."""
     try:
         import json as _js, re as _re
-        base=_os.path.splitext(out_pdf)[0]
+        _op=out_pdf[:-len(".building")] if str(out_pdf).endswith(".building") else out_pdf   # el de pareja se escribe como .building y luego se renombra
+        base=_os.path.splitext(_op)[0]
         limpio=lambda t: _re.sub(r"<[^>]+>","",str(t or "")).replace("&amp;","&").replace("&nbsp;"," ").strip()
         _cap=lambda t: (t[:1].upper()+t[1:]) if t else t
         fz=[{"titulo":limpio(f[1]),"lema":limpio(f[2]),"acciones":[_cap(limpio(a)) for a in (f[3] or []) if a]} for f in (fases or []) if f]
